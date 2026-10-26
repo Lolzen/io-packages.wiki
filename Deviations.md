@@ -31,10 +31,10 @@ its reason.
 | Writable root file system, software through xbps | Read-only root, A/B images, atomic updates | Simpler, and lets users install anything from Void's repositories. A/B updates are a possible post-1.0 goal |
 | No Flatpak, no Discover; OctoXBPS as graphical package manager | Flatpak through Discover | SteamOS needs Flatpak because its root is read-only. Io does not; Flatpak can still be installed by hand |
 | Built and tested on the Steam Deck LCD (Jupiter); the OLED (Galileo) and the Steam Machine get Valve's packages and settings for them, untested, with gaps (see [Milestones](Milestones)) | LCD, OLED (Galileo) and the Steam Machine | No hardware other than the LCD to test with |
-| Disk image written with `dd`; a recovery stick with an installer exists, installing is not released yet ([Installation](Installation)) | Recovery image with installer | Fixed hardware, nothing for an installer to ask. The recovery stick is a plain writable Void system instead of a live ISO: self-built live ISOs stop in dracut's emergency shell (cause not found) |
+| Disk image written with `dd` to an SD card, or a recovery stick that installs Io on a disk of the Deck (not a release download yet, [Installation](Installation)) | Recovery image with installer | Fixed hardware, nothing for an installer to ask. The recovery stick is a plain writable Void system instead of a live ISO: self-built live ISOs stop in dracut's emergency shell (cause not found) |
 | Io-branded boot splash and update screen | SteamOS logo | Valve's logos are Valve's trademarks; Io does not ship them |
 | Io's own messages are English only, not localized | Localized | One-person project; English as the common denominator |
-| GRUB boots Io without its menu; *Restart* from Io starts Io again (UEFI `BootNext`), switching on starts the firmware's default system | `steamcl` without a menu, SteamOS on the internal SSD is the firmware's default | Io on an SD card has no boot entry of its own (GRUB at the removable path), so a restart started the internal SteamOS. `BootNext` lasts one boot, so SteamOS stays the default. A boot that goes wrong ends in dracut's emergency shell; the recovery stick keeps its menu |
+| GRUB boots Io without its menu; *Restart* from Io starts Io again (UEFI `BootNext`), switching on starts the firmware's default system | `steamcl` without a menu, SteamOS on the internal SSD is the firmware's default | Io on an SD card has no boot entry of its own (GRUB at the removable path), so a restart started the internal SteamOS. `BootNext` lasts one boot, so SteamOS stays the default. Io installed on the internal SSD with the recovery stick has its own entry and is the default itself. A boot that goes wrong ends in dracut's emergency shell; the recovery stick keeps its menu |
 | SSH server enabled out of the box, user `deck` with password `deck` | SSH off; enabled through Steam's developer settings, no password until the user sets one | Needed during the alpha and beta phases. Images for 1.0 will follow SteamOS |
 
 ---
@@ -273,7 +273,7 @@ its own implementation (`io-steamos-manager`).
 - **Boot splash** is ended by `io-sddm` right before SDDM starts. The
   controller firmware update splash (Valve's `plymouth-wrap`) uses Io's
   theme, which draws the title and progress as Valve's holo theme does
-  (`io-branding` 0.3.0; in the initramfs after its next rebuild).
+  (`io-branding`; the initramfs is rebuilt when the theme changes).
 - **Firmware updates at boot** run from a core service
   (`97-io-firmware-update.sh`) instead of `jupiter-biosupdate.service` and
   `jupiter-controller-update.service`, with the same time limits. Io's
@@ -300,9 +300,9 @@ its own implementation (`io-steamos-manager`).
   the systemd- and A/B-specific options (`rd.systemd.gpt_auto`, `fsck.*`,
   `steamos.efi`). Io adds `net.ifnames=0`: SteamOS's Wi-Fi interface is
   `wlan0` as well, while Void's udev would rename it (see *Pitfalls*).
-- **No reboot on kernel panic.** SteamOS's panic sysctls are left out during
-  the alpha phase: Valve pairs them with a crash log submitter, and without
-  one a frozen device is more useful for debugging.
+- **No reboot on kernel panic.** SteamOS's panic sysctls are left out:
+  Valve pairs them with a crash log submitter, and without one a frozen
+  device is more useful for debugging.
 
 ---
 
@@ -402,8 +402,10 @@ its own implementation (`io-steamos-manager`).
   3.9.2 runs; Steam still calls the `steamos-*` names. The cursor images come from
   20260327.1, later versions moved them to another package. Several helpers
   are stubs, see [Helper status](Helper-Status). Automount and trimming:
-  see *Storage*. `99-sdcard-rescan.rules` stays disabled (it needs
-  `systemd-run`, and has nothing to do while Io boots from the card).
+  see *Storage*. `99-sdcard-rescan.rules` (Valve's workaround for
+  misdetected SanDisk cards) is still disabled: it starts its script with
+  `systemd-run`. With Io on the internal SSD it matters (see
+  [Milestones](Milestones)).
   `steamos-select-branch` knows one branch, `rel` (stable); switching to
   another is refused.
 - **`steamos-priv-write`** gives the written files to the `wheel` group
@@ -419,8 +421,9 @@ its own implementation (`io-steamos-manager`).
   instead of libsystemd; the upstream build offers both.
 - **`steamdeck-kde-presets`**: the Deck variant of the Vapor theme is written
   into `kdeglobals` directly (Valve picks it with a systemd service);
-  *Return to Gaming Mode* calls `steamos-session-select` (Valve:
-  `steamosctl`); IBus uses Void's panel path under `/usr/libexec`. Left out:
+  *Return to Gaming Mode* is Valve's command, run by `bash` (Void's `sh` is
+  dash) with Qt 6's `qdbus` from `/usr/lib/qt6/bin`; IBus uses Void's panel
+  path under `/usr/libexec`. Left out:
   the X11-only IBus environment, the nested desktop, Valve's menu overrides
   in `/usr/local` and its Firefox desktop file.
 - **Steam's DPI scaling in the desktop** is switched off once per user by
@@ -558,8 +561,9 @@ interfaces Steam uses:
   which disk `/` is on and leaves that whole disk alone, and also any drive
   when it cannot tell.
 - **The internal SSD is hidden from udisks** (`UDISKS_IGNORE`,
-  `UDISKS_SYSTEM`) while Io runs from another disk, since it holds SteamOS
-  (Io's `90-io-hide-internal-disk.rules`). Steam leaves it out of its
+  `UDISKS_SYSTEM`) while Io runs from another disk, since it holds a system
+  of its own, SteamOS or an installed Io (Io's
+  `90-io-hide-internal-disk.rules`). Steam leaves it out of its
   storage list at start, but lists it again after a USB drive is plugged
   in, most likely from udisks' drive object, which unlike the disk and its
   partitions cannot be hidden. Accepted; the only thing Steam offers for it
@@ -603,7 +607,8 @@ local session, an admin's otherwise).
   `/etc` set back to the image's (hostname, time zone, language, passwords,
   deck's groups, Wi-Fi connections, backend and power saving, SDDM's login
   mode, SSH host keys, machine-id, and the services Steam switches: SSH on;
-  developer mode, iwd and the LAVD scheduler off); a hibernated session is
+  developer mode and iwd off; the LAVD scheduler and EC logging linked with
+  their `down` file, as installed); a hibernated session is
   dropped; shadow's backup files (`/etc/passwd-` and the like, with the old
   password hashes) and sudo's first-use marks are removed; the update
   channel goes back to the image's (the repository files in `/etc/xbps.d`,
