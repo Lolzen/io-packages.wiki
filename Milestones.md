@@ -170,9 +170,11 @@ have; they need someone with the hardware.
   `holo-networking-tools` 1.4; `holo-networkmanager-config` 1.0 was taken
   on 2026-10-28 in place of Io's `steamos-networking-tools`),
   `atomupd-daemon` 0.20260907.1 (`Atomupd1` version 9 only adds
-  credentials for custom updates). WirePlumber
-  0.5.18 and PipeWire are Void's, newer than or equal to Valve's (Valve's
-  loopback patches only rebased; its one new patch is for smart filters);
+  credentials for custom updates). PipeWire is Void's (1.6.12 since
+  2026-11-27, with the Bluetooth fixes of Valve's 3.9.5 build from 1.6.11);
+  WirePlumber is Void's 0.5.19 with Valve's two backports for the mono
+  audio switch (`wireplumber-holo` since 2026-11-27; Valve's loopback
+  patches are Io's own script, its smart filter patch is in 0.5.19);
   Xwayland still needs Io's overlay (the keysym patch is not in 24.1.15
   either; `xorg-server-xwayland-holo` on Void's 24.1.14 since 2026-11-09,
   on 24.1.15 since 2026-11-25). Valve's Mesa on its main branch is what
@@ -189,10 +191,10 @@ have; they need someone with the hardware.
   `holo-staging` have nothing newer. Of all Arch packages Valve rebuilds
   for 3.9.5, plymouth and Orca carry patches Io needs (overlays since
   2026-11-05);
-  three fixes wait for their upstream release and Void: SDDM comparing its
+  three fixes waited for their upstream release and Void: SDDM comparing its
   configuration's times in UTC (a session switch after a timezone change),
-  PipeWire 1.6.11's Bluetooth fixes, gamescope blanking the screen before
-  sleep. Mesa follows Void (26.2.6 since 2026-10-29, 26.2.7 since
+  PipeWire 1.6.11's Bluetooth fixes (in Void's 1.6.12 since 2026-11-27),
+  gamescope blanking the screen before sleep. Mesa follows Void (26.2.6 since 2026-10-29, 26.2.7 since
   2026-11-13). Valve's changes up to
   2026-11-04 (checked 2026-11-05): 67 pure rebuilds for Arch's LLVM 23 and
   OpenSSL 4; taken: the kernel (Io moved to 7.3, see [Kernel](Kernel), with
@@ -232,7 +234,8 @@ have; they need someone with the hardware.
   with Plasma 6.8.3). Valve's `7.3.1-valve3` (one HDMI
   2.1 patch reverted: FRL-capable TVs stayed dark in TMDS mode, Steam
   Machine) and stable 7.3.5 are not built: nothing for the Deck; they come
-  with the next kernel that is. Void's Plasma 6.8.3 (2026-11-23): `kwin-holo`
+  with the next kernel that is (2026-11-27: Valve's `7.3.5-valve1` with
+  stable 7.3.6, built on Georg's request, see [Kernel](Kernel)). Void's Plasma 6.8.3 (2026-11-23): `kwin-holo`
   on 6.8.3 with Valve's kwin 6.8.2-1.4 (brightness, Steam's keyboard past
   the input method, two input start-up fixes from kwin master); its other
   former patches (libei 1.6, small modes, the suspend fixes) and Valve's
@@ -255,6 +258,8 @@ have; they need someone with the hardware.
   Deck's GPU failed, and its zero pages were mapped without access flags;
   taken, `mesa-holo` 26.2.7_103); `jupiter-3.9`'s `steamos-26.05.21.1`
   reverts the whole batched sparse binding for the stable branch.
+  Void's Mesa 26.2.8 (2026-11-28): the 22 patches apply unchanged,
+  `mesa-holo` 26.2.8_101.
   The upstream side on 2026-11-11: nothing Io waits for has moved
   (gamescope's newest tag is 3.17.0, SDDM's 0.21.0, iwd's 3.12, hostap's
   2.12; PipeWire 1.6.11 and kwin 6.8.3 are released, Void has 1.6.10 and
