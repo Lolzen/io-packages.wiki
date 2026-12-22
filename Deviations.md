@@ -308,10 +308,11 @@ its own implementation (`io-steamos-manager`).
 
 ## Kernel
 
-- **`linux-neptune-73`, 7.3.6**, ahead of SteamOS (3.9.5: 7.2.7), built
-  from Valve's `linux-integration` tree: Valve's `7.3.5-valve1` (main
-  branch) with stable 7.3.6 merged in (Valve left a few older commits out
-  of 7.3, see [Kernel](Kernel));
+- **`linux-neptune-73`, 7.3.10**, ahead of SteamOS (3.9: 7.2.15), built
+  from Valve's `linux-integration` tree: Valve's `7.3.9-valve2` (main
+  branch) with stable 7.3.10 merged in, minus stable's amdgpu TLB sequence
+  rework, which does not fit Valve's VM code (Valve left a few older
+  commits out of 7.3, see [Kernel](Kernel));
   the 7.2 kernel stays installed as a fallback. The configuration is Void's as the base, the
   full configuration Valve's package builds from and `config-neptune` on
   top, then a few Io overrides, each with its reason — see
@@ -484,7 +485,7 @@ its own implementation (`io-steamos-manager`).
   3.9.2 ([SteamOS packages](Valve-Package-Survey)), some of them newer
   (from 3.9.3 or Valve's main branch, see [Milestones](Milestones),
   *Catching up with Valve*). The kernel is newer than SteamOS's: Valve's
-  7.3.5-valve1 with stable 7.3.6 ([Kernel](Kernel)).
+  7.3.9-valve2 with stable 7.3.10 ([Kernel](Kernel)).
 - **`steamos-systemreport`** reads socklog and Io's session logs instead of
   the journal, and checks packages with xbps instead of pacman.
 - **`timedatectl`** is a small replacement script; Steam only uses
@@ -537,7 +538,7 @@ is built for 32 bit as well (`-holo-32bit` packages).
 | `iwd-holo` | `iwd` | a scan of some channels keeps the list of known access points; the access point being joined stays in it; scans are cancelled before connecting; only the bands the adapter supports are scanned (SteamOS 3.9.3) |
 | `mesa-holo` | `mesa` and all its subpackages (`mesa-dri`, `mesa-vulkan-radeon`, `libgbm`, ...), with their `-32bit` packages | OpenGL: Steam's frame limit through gamescope's limiter file (DRI3: the patch turns V-Sync on while a limit is set; confirmed with glxgears and V-Sync off: 30.0 FPS at limit 30, uncapped without a limit). RADV: explicit synchronisation for VM operations and batched sparse binding (`AMDGPU_GEM_VA2`), per command buffer BO tracking and no global BO list for gamescope (stutter in game mode), `VK_EXT_pageable_device_local_memory`, *Forza Horizon* 4 to 6 |
 | `xdg-desktop-portal-kde-holo` | `xdg-desktop-portal-kde` | Steam may share the screen without Plasma's dialog when it has no saved choice (Valve's patch, xdg-desktop-portal-kde 6.7.3-1.2 and 6.8.2-1.1); Io's own: Steam recognised by its client binary, since without systemd the portal passes no app id |
-| `plymouth-holo` | `plymouth`, `plymouth-data`, `plymouth-devel` | Valve's 14 patches (plymouth 22.02.122-7.7): the splash stays on screen when plymouthd quits with `--retain-splash` and the framebuffer is closed in a way that keeps the image, so the screen goes from splash to game mode without a black gap; the boot splash on TVs and the update splash (DRM head scraping, BGRT), HDR metadata cleared, content type "Game", longer DeviceTimeout, DeviceScale 1. Built with `-std=gnu17` after `autoreconf`; `INSTALL` rebuilds the initramfs, which runs its own plymouthd |
+| `plymouth-holo` | `plymouth`, `plymouth-data`, `plymouth-devel` | Valve's 15 patches (plymouth 22.02.122-7.9): the splash stays on screen when plymouthd quits with `--retain-splash` and the framebuffer is closed in a way that keeps the image, so the screen goes from splash to game mode without a black gap; the boot splash on TVs and the update splash (DRM head scraping, BGRT), HDR metadata cleared on displays with HDR10 (on the Deck's own panel left alone, so no black frame before the logo), content type "Game", longer DeviceTimeout, DeviceScale 1. Built with `-std=gnu17` after `autoreconf`; `INSTALL` rebuilds the initramfs, which runs its own plymouthd |
 | `orca-holo` | `orca` | Valve's 3 patches (orca 48.9-1.1): Orca reloads its settings on SIGUSR1 and stops speaking on SIGUSR2, as SteamOS Manager sends them after each change in Steam; Void's Orca ended on both, and SteamOS Manager restarted it. Orca 49 changes SIGUSR1's meaning: the overlay needs a new look then |
 | `wireplumber-holo` | `wireplumber`, `wireplumber-devel`, `wireplumber-elogind` | Valve's backports of MR 942 and 943 (wireplumber 0.5.18-1.4) on Void's 0.5.19: Steam's *Mono audio* switch rebuilds the audio adapters without dropping the streams that are playing (they were linked before their device was back and destroyed) |
 
